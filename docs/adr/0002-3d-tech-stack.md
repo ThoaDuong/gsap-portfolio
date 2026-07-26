@@ -12,3 +12,5 @@ The 3D Experience (see [ADR-0001](./0001-dual-experience-architecture.md)) needs
 ## Consequences
 
 No external 3D asset pipeline is needed — all visual effects must be achievable through code-driven geometry and shaders. Introducing a modeled asset later would be a deviation from this decision, not an extension of it.
+
+"Framer-motion is the sole animation library" has one narrow, deliberate exception: fading a Scene's DOM content in and out as the scroll-driven camera arrives at and departs from it (see `useScrollFade`) mutates `style.opacity` directly inside R3F's `useFrame`, not through framer-motion. This isn't a second general-purpose animation system — framer-motion's `useInView` observes real DOM intersection via `IntersectionObserver`, which cannot see drei's virtual scroll offset inside the 3D Experience's `ScrollControls`, so there's no framer-motion-native way to drive this specific fade. Every future Scene's content component should reuse `useScrollFade` rather than reaching for framer-motion or inventing a third mechanism.

@@ -2,10 +2,11 @@
 
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { ScrollControls } from "@react-three/drei";
+import { ScrollControls, Scroll } from "@react-three/drei";
 import { EffectComposer, Bloom, DepthOfField } from "@react-three/postprocessing";
 import CameraRig from "../three/CameraRig";
 import PlaceholderScene from "../three/PlaceholderScene";
+import { HeroContent } from "../three/scenes/HeroScene";
 import { SCENE_COUNT } from "../three/sceneLayout";
 import { COLOR_BACKGROUND } from "../lib/colors";
 import LoadingScreen from "./LoadingScreen";
@@ -20,6 +21,9 @@ export default function ThreeDExperience() {
                     <ScrollControls pages={SCENE_COUNT} damping={0.25}>
                         <CameraRig />
                         <PlaceholderScene />
+                        <Scroll html>
+                            <HeroContent />
+                        </Scroll>
                     </ScrollControls>
                 </Suspense>
 
