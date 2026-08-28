@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import {
     SiHtml5,
     SiCss3,
@@ -25,20 +24,16 @@ import {
 import { FaStore } from "react-icons/fa";
 import { PiFileVueFill } from "react-icons/pi";
 
-// Register GSAP plugins
-gsap.registerPlugin(ScrollTrigger);
-
-// Row 1 skills - animate from left to right
+// Row 1 skills — scroll left → right
 const row1Skills = [
     { icon: SiHtml5, name: "HTML5 & CSS3", color: "#E34F26" },
     { icon: SiJavascript, name: "JavaScript", color: "#F7DF1E" },
     { icon: SiTypescript, name: "TypeScript", color: "#3178C6" },
     { icon: SiNodedotjs, name: "Node.js", color: "#339933" },
     { icon: SiMongodb, name: "MongoDB", color: "#47A248" },
-
 ];
 
-// Row 2 skills - animate from right to left
+// Row 2 skills — scroll right → left
 const row2Skills = [
     { icon: SiReact, name: "React JS", color: "#61DAFB" },
     { icon: SiRedux, name: "Redux & RTK", color: "#764ABC" },
@@ -47,7 +42,7 @@ const row2Skills = [
     { icon: SiAngular, name: "Angular", color: "#DD0031" },
 ];
 
-// Row 3 skills - animate from left to right
+// Row 3 skills — scroll left → right
 const row3Skills = [
     { icon: SiTailwindcss, name: "TailwindCSS", color: "#06B6D4" },
     { icon: SiBootstrap, name: "Bootstrap", color: "#7952B3" },
@@ -64,7 +59,7 @@ interface Skill {
 
 const SkillCard = ({ skill }: { skill: Skill }) => (
     <div className="flex-shrink-0 w-[180px] md:w-[200px]">
-        <div className="relative p-5 md:p-6 rounded-xl bg-[#1a1a2e]/80 border border-[#2a2a4a] hover:border-[#3173c8]/50 transition-all duration-300 group">
+        <div className="relative p-5 md:p-6 rounded-xl glass border border-white/5 hover:border-[#3173c8]/40 transition-all duration-300 group">
             <div className="flex flex-col items-center text-center">
                 <div className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center mb-3 md:mb-4">
                     <skill.icon
@@ -76,137 +71,95 @@ const SkillCard = ({ skill }: { skill: Skill }) => (
                     {skill.name}
                 </span>
             </div>
+            {/* Bottom accent glow on hover */}
+            <div
+                className="absolute bottom-0 left-4 right-4 h-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
+                style={{ background: `linear-gradient(90deg, transparent, ${skill.color}, transparent)` }}
+            />
         </div>
     </div>
 );
 
 interface SkillRowProps {
     skills: Skill[];
-    rowRef: React.RefObject<HTMLDivElement | null>;
+    x: MotionValue<number>;
 }
 
-const SkillRow = ({ skills, rowRef }: SkillRowProps) => (
-    <div
-        ref={rowRef}
+const SkillRow = ({ skills, x }: SkillRowProps) => (
+    <motion.div
         className="flex gap-4 md:gap-6 py-3"
-        style={{ width: "fit-content" }}
+        style={{ x, width: "fit-content" }}
     >
         {skills.map((skill, index) => (
             <SkillCard key={`${skill.name}-${index}`} skill={skill} />
         ))}
-    </div>
+    </motion.div>
 );
 
 export default function TechnicalSkillsSection() {
     const sectionRef = useRef<HTMLDivElement>(null);
-    const row1Ref = useRef<HTMLDivElement>(null);
-    const row2Ref = useRef<HTMLDivElement>(null);
-    const row3Ref = useRef<HTMLDivElement>(null);
-    const titleRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const section = sectionRef.current;
-        const row1 = row1Ref.current;
-        const row2 = row2Ref.current;
-        const row3 = row3Ref.current;
-        const title = titleRef.current;
+    // Scroll progress tracks the section — 0 when top enters viewport, 1 when bottom leaves.
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ["start end", "end start"],
+    });
 
-        if (!section || !row1 || !row2 || !row3 || !title) return;
+    // Row 1: starts at -200px, ends at +300px (left → right)
+    const x1 = useTransform(scrollYProgress, [0, 1], [-200, 300]);
 
-        // Set initial positions - rows start offset
-        gsap.set(row1, { x: -200 });
-        gsap.set(row2, { x: 200 });
-        gsap.set(row3, { x: -200 });
-        gsap.set(title, { opacity: 0, y: 30 });
+    // Row 2: starts at +200px, ends at -300px (right → left)
+    const x2 = useTransform(scrollYProgress, [0, 1], [200, -300]);
 
-        // Title animation
-        gsap.to(title, {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            ease: "power2.out",
-            scrollTrigger: {
-                trigger: section,
-                start: "top 80%",
-                toggleActions: "play none none reverse",
-            },
-        });
+    // Row 3: same direction as row 1 (left → right)
+    const x3 = useTransform(scrollYProgress, [0, 1], [-200, 300]);
 
-        // Row 1 - moves from left to right on scroll
-        gsap.to(row1, {
-            x: 300,
-            ease: "none",
-            scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1,
-            },
-        });
-
-        // Row 2 - moves from right to left on scroll
-        gsap.to(row2, {
-            x: -300,
-            ease: "none",
-            scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1,
-            },
-        });
-
-        // Row 3 - moves from left to right on scroll
-        gsap.to(row3, {
-            x: 300,
-            ease: "none",
-            scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1,
-            },
-        });
-
-        // Cleanup
-        return () => {
-            ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-        };
-    }, []);
+    // Title: fades in as the section enters viewport (first 30% of scroll progress)
+    const titleOpacity = useTransform(scrollYProgress, [0, 0.25], [0, 1]);
+    const titleY = useTransform(scrollYProgress, [0, 0.25], [30, 0]);
 
     return (
         <section
             ref={sectionRef}
+            id="tech-skills"
             className="relative py-20 md:py-28 overflow-hidden"
         >
+            {/* Ambient neon glow */}
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-[700px] h-[300px] rounded-full bg-[#3173c8]/4 blur-[100px]" />
+            </div>
+
             <div className="max-w-7xl mx-auto px-4">
                 {/* Section Title */}
-                <div ref={titleRef} className="text-center mb-12 md:mb-16">
+                <motion.div
+                    className="text-center mb-12 md:mb-16"
+                    style={{ opacity: titleOpacity, y: titleY }}
+                >
                     <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 uppercase tracking-wider">
                         My Skills
                     </h2>
-                    <div className="w-24 h-1 bg-gradient-to-r from-[#e91e63] to-[#3173c8] mx-auto rounded-full" />
-                </div>
+                    <div className="neon-divider mx-auto max-w-[120px]" />
+                </motion.div>
 
-                {/* Scrolling Rows Container */}
+                {/* Scrolling Rows */}
                 <div className="relative space-y-6 md:space-y-8">
-                    {/* Gradient overlays for smooth edges */}
-                    {/* <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#191b27] to-transparent z-10 pointer-events-none" /> */}
-                    {/* <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#191b27] to-transparent z-10 pointer-events-none" /> */}
+                    {/* Gradient edge masks */}
+                    <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0a0b10] to-transparent z-10" />
+                    <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0a0b10] to-transparent z-10" />
 
-                    {/* Row 1 - Left to Right */}
+                    {/* Row 1 — Left to Right */}
                     <div className="flex justify-center overflow-visible">
-                        <SkillRow skills={row1Skills} rowRef={row1Ref} />
+                        <SkillRow skills={row1Skills} x={x1} />
                     </div>
 
-                    {/* Row 2 - Right to Left */}
+                    {/* Row 2 — Right to Left */}
                     <div className="flex justify-center overflow-visible">
-                        <SkillRow skills={row2Skills} rowRef={row2Ref} />
+                        <SkillRow skills={row2Skills} x={x2} />
                     </div>
 
-                    {/* Row 3 - Left to Right */}
+                    {/* Row 3 — Left to Right */}
                     <div className="flex justify-center overflow-visible">
-                        <SkillRow skills={row3Skills} rowRef={row3Ref} />
+                        <SkillRow skills={row3Skills} x={x3} />
                     </div>
                 </div>
             </div>

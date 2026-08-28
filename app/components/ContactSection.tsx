@@ -8,7 +8,7 @@ type AlertStatus = "success" | "error" | null;
 
 export default function ContactSection() {
     const ref = useRef(null);
-    const isInView = useInView(ref, { once: false, margin: "-50px", amount: 0.2 });
+    const isInView = useInView(ref, { once: true, margin: "-80px", amount: 0.15 });
     const [formData, setFormData] = useState({
         message: "",
         email: "",
@@ -16,6 +16,7 @@ export default function ContactSection() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [alertStatus, setAlertStatus] = useState<AlertStatus>(null);
     const [alertMessage, setAlertMessage] = useState("");
+    const [focusedField, setFocusedField] = useState<"message" | "email" | null>(null);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -49,7 +50,6 @@ export default function ContactSection() {
             setAlertMessage("Network error. Please check your connection and try again.");
         } finally {
             setIsSubmitting(false);
-            // Auto-hide alert after 5 seconds
             setTimeout(() => {
                 setAlertStatus(null);
             }, 5000);
@@ -57,7 +57,13 @@ export default function ContactSection() {
     };
 
     return (
-        <section className="relative py-32 px-4" ref={ref} id="contact">
+        <section className="relative py-32 px-4 overflow-hidden" ref={ref} id="contact">
+            {/* Ambient neon glow */}
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                <div className="absolute top-1/4 right-1/4 w-[400px] h-[300px] rounded-full bg-[#e91e63]/5 blur-[120px]" />
+                <div className="absolute bottom-0 left-1/3 w-[300px] h-[200px] rounded-full bg-[#3173c8]/5 blur-[100px]" />
+            </div>
+
             <div className="max-w-3xl mx-auto">
                 {/* Section Header */}
                 <motion.div
@@ -67,8 +73,9 @@ export default function ContactSection() {
                     className="text-center mb-16"
                 >
                     <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-                        Get In Touch<span className="text-[#3173c8]">.</span>
+                        Get In Touch<span className="text-[#3173c8] text-glow-primary">.</span>
                     </h2>
+                    <div className="neon-divider mx-auto mb-6 max-w-[160px]" />
                     <p className="text-gray-400 max-w-2xl mx-auto text-lg">
                         Have a project in mind or just want to say hi? I&apos;d love to hear from you.
                     </p>
@@ -76,64 +83,96 @@ export default function ContactSection() {
 
                 {/* Contact Form */}
                 <motion.form
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.6, delay: 0.2 }}
+                    initial="hidden"
+                    animate={isInView ? "visible" : "hidden"}
+                    variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
                     onSubmit={handleSubmit}
                     className="space-y-8"
                 >
                     {/* Message Field */}
-                    <div className="relative">
+                    <motion.div variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16,1,0.3,1] } } }} className="relative">
                         <label
-                            htmlFor="message"
-                            className="block text-sm font-medium text-gray-400 mb-3"
+                            htmlFor="contact-message"
+                            className="block text-sm font-medium text-gray-400 mb-3 font-mono tracking-wide"
                         >
-                            Tell me everything
+                            <span className="text-[#e91e63]">// </span>Tell me everything
                         </label>
                         <textarea
-                            id="message"
+                            id="contact-message"
                             rows={5}
                             value={formData.message}
                             onChange={(e) =>
                                 setFormData({ ...formData, message: e.target.value })
                             }
-                            className="w-full px-0 py-4 bg-transparent border-b-2 border-white/10 text-white text-lg placeholder-gray-600 focus:border-[#3173c8] focus:outline-none transition-colors resize-none"
+                            onFocus={() => setFocusedField("message")}
+                            onBlur={() => setFocusedField(null)}
+                            className="w-full px-0 py-4 bg-transparent text-white text-lg placeholder-gray-700 focus:outline-none transition-colors resize-none"
                             placeholder="What's on your mind?"
+                            style={{
+                                borderBottom: `2px solid ${
+                                    focusedField === "message"
+                                        ? "#3173c8"
+                                        : "rgba(255,255,255,0.08)"
+                                }`,
+                                boxShadow:
+                                    focusedField === "message"
+                                        ? "0 2px 12px rgba(49,115,200,0.25)"
+                                        : "none",
+                            }}
                             required
                         />
-                    </div>
+                    </motion.div>
 
                     {/* Email Field */}
-                    <div className="relative">
+                    <motion.div variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16,1,0.3,1] } } }} className="relative">
                         <label
-                            htmlFor="email"
-                            className="block text-sm font-medium text-gray-400 mb-3"
+                            htmlFor="contact-email"
+                            className="block text-sm font-medium text-gray-400 mb-3 font-mono tracking-wide"
                         >
-                            What&apos;s your email?
+                            <span className="text-[#e91e63]">// </span>What&apos;s your email?
                         </label>
                         <input
                             type="email"
-                            id="email"
+                            id="contact-email"
                             value={formData.email}
                             onChange={(e) =>
                                 setFormData({ ...formData, email: e.target.value })
                             }
-                            className="w-full px-0 py-4 bg-transparent border-b-2 border-white/10 text-white text-lg placeholder-gray-600 focus:border-[#3173c8] focus:outline-none transition-colors"
+                            onFocus={() => setFocusedField("email")}
+                            onBlur={() => setFocusedField(null)}
+                            className="w-full px-0 py-4 bg-transparent text-white text-lg placeholder-gray-700 focus:outline-none transition-colors"
+                            style={{
+                                borderBottom: `2px solid ${
+                                    focusedField === "email"
+                                        ? "#3173c8"
+                                        : "rgba(255,255,255,0.08)"
+                                }`,
+                                boxShadow:
+                                    focusedField === "email"
+                                        ? "0 2px 12px rgba(49,115,200,0.25)"
+                                        : "none",
+                            }}
                             placeholder="you@example.com"
                             required
                         />
-                    </div>
+                    </motion.div>
 
                     {/* Submit Button */}
                     <motion.button
                         type="submit"
                         disabled={isSubmitting}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="group relative inline-flex items-center gap-3 px-8 py-4 bg-[#3173c8] text-[#0a0b10] font-semibold rounded-lg overflow-hidden transition-all duration-300 hover:glow-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                        className="group relative inline-flex items-center gap-3 px-8 py-4 text-[#0a0b10] font-semibold rounded-lg overflow-hidden transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        style={{
+                            background: "linear-gradient(135deg, #3173c8, #5b9bd5)",
+                            boxShadow: "0 0 20px rgba(49,115,200,0.3), 0 0 40px rgba(49,115,200,0.1)",
+                        }}
                     >
-                        <span>{isSubmitting ? "Sending..." : "SEND IT"}</span>
-                        <FiSend className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        {/* Animated inner shimmer */}
+                        <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                        <span className="relative">{isSubmitting ? "Sending..." : "SEND IT"}</span>
+                        <FiSend className="relative w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </motion.button>
 
                     {/* Alert Message */}
@@ -144,10 +183,11 @@ export default function ContactSection() {
                                 animate={{ opacity: 1, y: 0, height: "auto" }}
                                 exit={{ opacity: 0, y: -10, height: 0 }}
                                 transition={{ duration: 0.3 }}
-                                className={`flex items-center gap-3 p-4 rounded-lg ${alertStatus === "success"
-                                    ? "bg-green-500/10 border border-green-500/30"
-                                    : "bg-red-500/10 border border-red-500/30"
-                                    }`}
+                                className={`flex items-center gap-3 p-4 rounded-lg ${
+                                    alertStatus === "success"
+                                        ? "bg-green-500/8 border border-green-500/25"
+                                        : "bg-red-500/8 border border-red-500/25"
+                                }`}
                             >
                                 {alertStatus === "success" ? (
                                     <FiCheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
@@ -155,10 +195,9 @@ export default function ContactSection() {
                                     <FiXCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
                                 )}
                                 <span
-                                    className={`text-sm ${alertStatus === "success"
-                                        ? "text-green-400"
-                                        : "text-red-400"
-                                        }`}
+                                    className={`text-sm ${
+                                        alertStatus === "success" ? "text-green-400" : "text-red-400"
+                                    }`}
                                 >
                                     {alertMessage}
                                 </span>
